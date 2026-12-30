@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+.DS_Store
+
+# Real logs show where you have been. Never commit them.
+*.csv
+*.csv.gz
+*.kml
+*.kmz
+*.kismet
+*.kismet-journal
+*.pcap
+*.pcapng
+*.sqlite
