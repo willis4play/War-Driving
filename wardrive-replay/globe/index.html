@@ -95,8 +95,8 @@ const parser=()=>{
   const obs=[],dev=new Map();let ix=null,rows=0,bad=0,kml=false;
   const add=o=>{
     rows++;const{t,lo,la}=o;if(!o.mac||!isFinite(t)||!isFinite(la)||!isFinite(lo)||(!la&&!lo)||Math.abs(la)>90||Math.abs(lo)>180){bad++;return}
-    const k=o.ty==='WIFI'?0:/^(BT|BLE)$/.test(o.ty)?1:2,key=k+o.mac,d=dev.get(key);obs.push([t,lo,la,o.acc]);
-    if(!d){dev.set(key,{...o,k,tb:t});return}
+    const k=o.ty==='WIFI'?0:/^(BT|BLE)$/.test(o.ty)?1:2,key=k+o.mac,d=dev.get(key),e=d||{...o,k,tb:t};obs.push([t,lo,la,o.acc,e,o.sig,o.kml]);
+    if(!d){dev.set(key,e);return}
     if(t<d.t)d.t=t;if(!d.ssid)d.ssid=o.ssid;
     /* a CSV sighting has a matching time, place and signal, so it beats a KML entry */
     if(d.kml===o.kml?o.sig>d.sig:d.kml)Object.assign(d,{sig:o.sig,lo,la,tb:t,acc:o.acc,kml:o.kml,auth:o.auth,ch:o.ch})};

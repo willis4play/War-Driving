@@ -18,6 +18,13 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px}h2{font-size:1
 #card ol{margin:4px 0;padding-left:20px}#card h3{font-size:15px;margin:10px 0 2px}#shut{position:absolute;right:0;top:0;border:0!important;background:none}
 #row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#play{min-width:92px;font-weight:600}#clock{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;flex:1 1 210px}
 #track{position:relative;height:56px;margin-top:8px}#hist{position:absolute;inset:0;width:100%;height:100%}#scrub{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}#scrub:focus-visible{opacity:.35}
+#app.wide{grid-template-columns:minmax(340px,440px) minmax(0,1fr)}#tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}#tabs [aria-pressed=true]{background:var(--ink);color:var(--panel);font-weight:600}
+#ibadge:not(:empty){background:var(--route);color:var(--on);border-radius:10px;padding:1px 8px;margin-left:4px;font-size:14px}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tiles button{padding:8px 10px;text-align:left;font-size:14px;line-height:1.2}#tiles b{display:block;font-size:28px;line-height:1.1}#tiles .look b{color:var(--route)}#tiles [aria-pressed=true]{border:2px solid var(--ink)}
+#inotes{padding-left:18px;margin:10px 0}#grid{display:grid;grid-template-columns:62px repeat(42,minmax(0,1fr));row-gap:2px;font-size:13px;align-items:center}#grid i{font-style:normal;line-height:1.1}#grid .ln{color:var(--soft)}#grid i:not(.ln){font-weight:600}#grid em{grid-column:span 6;font-style:normal;color:var(--soft);white-space:nowrap}#grid u{height:16px;cursor:pointer}#grid .ok{background:var(--rule)}#grid .hit{background:var(--route)}
+#cards article{border:1px solid var(--rule);border-radius:5px;padding:12px 14px;margin-bottom:10px;font-size:15px}#cards .look{border-color:var(--route)}#cards .on{outline:3px solid #ffd400}#cards h3{font-size:18px;line-height:1.2;margin:2px 0 6px}#cards ul{margin:6px 0;padding-left:18px}.lv{margin:0;font-size:14px;font-weight:600}.look .lv{color:var(--route)}.dv{margin:0;overflow-wrap:anywhere}code{font-size:14px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}#cards .chips button{min-height:34px;padding:3px 9px;font-size:14px}.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.act [data-a=map]{background:var(--ink);color:var(--panel);font-weight:600}summary{cursor:pointer;padding:8px 0}
+.two{grid-template-columns:1fr 1fr}.f label{font-size:14px}.f label>*{display:block;width:100%;margin-top:3px;font-size:16px}input:not([type]),#model{min-height:44px;border:1px solid var(--rule);background:var(--panel);border-radius:4px;padding:6px 12px}#aiout{white-space:pre-wrap;font:inherit;font-size:15px;border:1px solid var(--rule);padding:12px 14px;border-radius:5px;overflow-wrap:anywhere}button:disabled{opacity:.5;cursor:default!important}
 [hidden]{display:none!important}.maplibregl-ctrl{color:#13242e}
 @media(max-width:860px){html,body{height:auto}#app{display:block;height:auto}#mapbox{height:60vh;min-height:360px}#side{border:0;overflow:visible;padding-inline:16px}#time{border-bottom:1px solid var(--rule)}}
 </style>
@@ -28,12 +35,26 @@ h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 8px}h2{font-size:1
 <div id="track"><canvas id="hist"></canvas><input type="range" id="scrub" min="0" max="10000" value="0" aria-label="Time in the replay"></div></div>
 <div id="side"><h1>Wardrive street replay</h1><p id="src" class="s">Showing simulated trips. The networks are invented and the routes ignore real streets.</p>
 <input type="file" id="file" accept=".csv,.gz,.txt,.kml,.kmz" multiple hidden><button id="open">Open WiGLE file</button>
-<p class="s" style="margin-top:8px" id="msg" role="status">Takes .csv, .csv.gz, .kml or .kmz, several at once. Your log stays in this tab. The map servers see only which areas you view.</p>
-<div class="f"><input type="search" id="q" placeholder="Search name, like T-Mobile" aria-label="Search name or address">
+<p class="s" style="margin-top:8px" id="msg" role="status">Takes .csv, .csv.gz, .kml or .kmz, several at once. Your log stays on this computer. The map servers see only which areas you view.</p>
+<div id="tabs"><button id="t1" aria-pressed="true">Map</button><button id="t2" aria-pressed="false">Insights <span id="ibadge"></span></button></div>
+<div id="tabmap"><div class="f"><input type="search" id="q" placeholder="Search name, like T-Mobile" aria-label="Search name or address">
 <select id="sec" aria-label="Security filter"><option value="">Any security</option><option value="open">Open Wi-Fi</option><option value="wep">WEP Wi-Fi</option><option value="wpa">WPA or WPA2 Wi-Fi</option><option value="wpa3">WPA3 Wi-Fi</option><option value="clash">Open copy of a secured name</option></select></div>
 <div id="found" hidden><h2 id="fh"></h2><div class="list" id="hits"></div></div>
 <h2>Seen so far</h2><div id="types"></div>
 <h2 id="sh">Stops on this trip</h2><div class="list" id="stops"></div>
 <h2>Trips</h2><div class="list" id="trips"></div>
 <h2>Display</h2><div class="f"><select id="zone" aria-label="Time zone"><option value="file">Show times in UTC, as logged</option><option value="local">Show my local time</option></select></div>
-<label class="ck"><input type="checkbox" id="mask">Hide names and addresses</label></div></div>
+<label class="ck"><input type="checkbox" id="mask">Hide names and addresses</label></div>
+<div id="tabins" hidden><p class="s">Leads to check, not proof. A signal cannot tell you who owns a device or why it was there.</p>
+<div id="tiles"></div><ul id="inotes" class="s"></ul>
+<div id="nightbox"><h2>Nights at home</h2><p class="s">Pink marks a strong signal from a device that is not usually there. Pale means nothing unusual, and blank means not logging. Nights in lighter text were used to learn what is normal. Click a square to jump to that time.</p><div id="grid"></div></div>
+<h2>Findings</h2><div id="cards"></div>
+<h2>Ask a local AI</h2><p class="s">A model in Ollama on this computer can dig through the findings and write a summary. It never gets device addresses or coordinates.</p>
+<div id="aihelp" hidden><p class="s">Ollama does not accept pages opened by double-clicking. In PowerShell, go to the folder that holds this page and run <code>py -m http.server 8000 --bind 127.0.0.1</code>, then open <code>http://localhost:8000/wardrive-street-replay.html</code></p></div>
+<div class="f two"><input id="model" value="qwen3" aria-label="Ollama model name" autocomplete="off"><button id="ask">Ask AI</button></div><p class="s" id="ailog" role="status"></p><pre id="aiout" hidden></pre>
+<h2>Settings</h2><p class="s" id="hstat"></p><div class="f two"><button id="sethome">Set home to map center</button><button id="nohome">Reset home</button></div>
+<div class="f"><label>Your Wi-Fi name, to spot copies<input id="own" autocomplete="off"></label><label>Nights used to learn what is normal<select id="base"><option>3</option><option>5</option><option selected>7</option><option>14</option></select></label>
+<label>Signal that counts as close to home<select id="strong"><option value="-55">Very strong (-55 dBm)</option><option value="-65" selected>Strong (-65 dBm)</option><option value="-75">Medium (-75 dBm)</option></select></label></div>
+<p class="s" id="kstat" style="margin-top:12px"></p><button id="forget">Forget my device list</button><p class="s">The list is saved in this browser only.</p>
+<h2>Try the night check</h2><button id="samp">Load a sample home log</button>
+<h2>What this cannot tell you</h2><ul class="s"><li>Many phones and trackers change their address regularly, so a real follower can be missed. Keep the tracker alerts on your iPhone or Android turned on.</li><li>Silent, cellular-only or out-of-range devices cannot be seen.</li><li>If you feel at risk, do not confront anyone over this. Keep the log and contact the police or a victim support service. If someone may have access to this computer, use another one.</li></ul></div></div>

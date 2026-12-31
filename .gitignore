@@ -12,3 +12,8 @@ __pycache__/
 *.pcap
 *.pcapng
 *.sqlite
+
+# Reports and device lists describe your life too.
+insights-report*.html
+findings*.json
+known*.txt

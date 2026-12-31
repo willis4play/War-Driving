@@ -18,7 +18,7 @@ open(T+'/other.kml','w').write('<?xml version="1.0"?><kml><Document><Placemark><
 
 open(T+'/a.csv','w').write('WigleWifi-1.4,x\nMAC,SSID,AuthMode,FirstSeen,Channel,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,Type\naa:bb:cc:00:00:01,"Smith, <b>Home</b>",[WPA2-PSK-CCMP][ESS],2025-03-01 10:00:00,6,-70,40.0,-75.0,10,5,WIFI\naa:bb:cc:00:00:02,x,[ESS],2025-03-01 10:01:10,6,-60,0,0,10,5,WIFI\n')
 page=(ROOT/'wardrive-street-replay.html').read_text()
-for h in['https://tiles.openfreemap.org','https://basemap.nationalmap.gov']: page=page.replace(h,'http://localhost:8124')
+for h in['https://tiles.openfreemap.org','https://basemap.nationalmap.gov','https://imagery.nationalmap.gov']: page=page.replace(h,'http://localhost:8124')
 Path(T+'/street.html').write_text(page)
 for cmd in[['node',str(ROOT/'tests/mock-tiles.mjs')],[sys.executable,'-m','http.server','8123','--bind','127.0.0.1','-d',str(ROOT/'globe')]]:
   atexit.register(subprocess.Popen(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).terminate)
@@ -35,5 +35,5 @@ with sync_playwright() as p:
       g.set_input_files('#file',[T+'/'+f for f in files]); g.wait_for_timeout(1800); got=g.inner_text('#src'); assert got.endswith(want),(files,got)
     g.set_input_files('#file',T+'/other.kml'); g.wait_for_timeout(800); assert 'No WiGLE data' in g.inner_text('#msg')
     if url.startswith('file'):
-      g.fill('#q','t-mobile'); g.wait_for_timeout(500); g.click('#hits button'); g.locator('#near li').first.wait_for(timeout=20000); c=g.inner_text('#card'); assert 'T-Mobile A&B' in c and 'Mock Phones' in c and '7:00' in c,c
+      g.click('#t1'); g.fill('#q','t-mobile'); g.wait_for_timeout(500); g.click('#hits button'); g.locator('#near li').first.wait_for(timeout=20000); c=g.inner_text('#card'); assert 'T-Mobile A&B' in c and 'Mock Phones' in c and '7:00' in c,c
     assert not errs,errs; print('ok',url.split('/')[-1])
